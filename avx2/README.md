@@ -30,8 +30,6 @@
 
 
 ## 1. Introduction
-Provide a short description of the purpose of this assignment, the Sobel edge detection algorithm in the given code, and the goal of applying OpenMPI parallelization.
-
 Tugas Kecil 3 ini bertujuan untuk mengimplementasikan program paralel menggunakan AVX2 (Advanced Vector Extensions) dengan memanfaatkan SIMD (Single Instruction Multiple Data). SIMD merupakan klasifikasi arsitektur komputer yang memungkinkan satu instruksi tunggal diterapkan pada beberapa data secara bersamaan. <br>
 
 Program operasi paralel yang diimplementasikan adalah seleksi tepi gambar (citra) dengan menggunakan _Sobel Edge Detection_. Algoritma Sobel digunakan untuk menyoroti perubahan intensitas pada citra, yang umumnya menunjukkan keberadaan tepi atau batas objek. Deteksi tepi ini penting dalam berbagai aplikasi pengolahan citra, termasuk segmentasi objek, pengenalan pola, dan computer vision. <br>
@@ -153,8 +151,6 @@ for (int y = 1; y < height-1; y++) {
 
 ### 4.1 Correctness
 Kedua versi (sekuensial dan paralel menggunakan AVX2) menghasilkan gambar output yang sama. Berikut ini adalah contoh beberapa hasil test case untuk n = 4 (4 bins, 3 thresholds). 
-
-Example (replace with actual images):
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
