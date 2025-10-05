@@ -107,9 +107,17 @@ Example:
 
 
 ### 4.3 Speedup and Efficiency
-- **Speedup** = Serial Time / Parallel Time  
-- **Efficiency** = Speedup / Number of Processes  
-
+| Image Name | Core Number | Serial Time (ms) | Parallel Time (ms) | Speedup | Efficiency |
+|------------|-------------|-----------------|-----------------------|------------------|-----------------|
+| birds.jpg | 2           | 99             | 174                  | 0.57             | 29               |
+| birds.jpg | 4           | 99               | 9                     | 11.00                 | 275                |
+| birds.jpg | 8           | 99                | 13                     | 7.62                 | 95                |
+| fish.jpg | 2           | 764              | 1108                 | 0.69         | 34            |
+| fish.jpg | 4           | 764               | 122                     | 6.26                 | 157                |
+| fish.jpg | 8           | 764                | 155                     |  4.93            | 62                |
+| lion.jpg | 2           | 133             | 269                | 0.49                | 25         |
+| lion.jpg | 4           | 133              |  19                     |  7.00                | 175                |
+| lion.jpg | 8           | 133              |  17                    | 7.82            |  98         |
 
 
 ## 5. Discussion
