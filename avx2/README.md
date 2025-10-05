@@ -53,7 +53,7 @@ Dalam program ini, operasi yang dapat diparalelkan terutama adalah perhitungan k
 
 Selain itu, operasi thresholding atau normalisasi juga dapat dieksekusi secara paralel menggunakan vektor, karena tiap piksel diproses secara independen (dalam program ini untuk mode 0 dan 1). Thresholding mode 2 tidak diimplementasikan menggunakan SIMD dan AVX2 karena ada kemungkinan overhead yang besar terutama jika jumlah bins besar, sehingga diimplementasikan secara sekuensial. <br>
 
-Operasi thresholding ini sangat cocok untuk diparalelisasi karena tidak ada konflik data antar piksel. Sebaliknya, operasi I/O citra (membaca atau menyimpan file) tidak di-paralelkan karena terbatas oleh kecepatan disk dan tidak memberikan peningkatan performa. Dengan pendekatan ini, paralelisasi AVX2/SIMD mempercepat perhitungan Sobel dalam satu core tanpa perlu menambah proses atau thread tambahan.
+Operasi thresholding sangat cocok untuk diparalelisasi karena tidak ada konflik data antar piksel. Sebaliknya, operasi I/O citra (membaca atau menyimpan file) tidak di-paralelkan karena terbatas oleh kecepatan disk dan tidak memberikan peningkatan performa. Dengan pendekatan ini, paralelisasi AVX2/SIMD mempercepat perhitungan Sobel dalam satu core tanpa perlu menambah proses atau thread tambahan.
 
 ## 3. Code Changes and Implementation
 ### 3.1 Parallelization Strategy
