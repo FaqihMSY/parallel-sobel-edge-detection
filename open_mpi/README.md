@@ -71,7 +71,7 @@ int offset = 0;
 ## 4. Results and Evaluation
 
 ### 4.1 Correctness
-Komputasi versi paralel menghasilkan citra keluaran yang sama dengan versi serial. Hal ini karena algoritma Sobel yang digunakan identik, hanya cara pembagian dan pemrosesannya yang berbeda. Setiap proses MPI mengolah bagian citra masing-masing, kemudian hasilnya digabungkan kembali oleh proses utama tanpa mengubah nilai piksel. Sebagai contoh, citra input berupa gambar gambar-gambar di bawah ini identik pada kedua versi. Perbedaannya hanya pada waktu eksekusi—versi paralel memproses lebih cepat pada citra berukuran besar karena komputasi dibagi ke beberapa proses secara bersamaan.
+Komputasi versi paralel menghasilkan citra keluaran yang sama dengan versi serial. Hal ini karena algoritma Sobel yang digunakan identik, hanya cara pembagian dan pemrosesannya yang berbeda. Setiap proses MPI mengolah bagian citra masing-masing, kemudian hasilnya digabungkan kembali oleh proses utama tanpa mengubah nilai piksel. Sebagai contoh, citra input berupa gambar gambar-gambar di bawah ini identik pada kedua versi. Perbedaannya hanya pada waktu eksekusi dimana versi paralel memproses lebih cepat pada citra berukuran besar karena komputasi dibagi ke beberapa proses secara bersamaan.
 
 Example:
 
