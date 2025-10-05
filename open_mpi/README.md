@@ -92,6 +92,7 @@ Example:
 | lion.jpg   | 49              | 41                    | 43               | 133             |
 
 #### Parallel Version
+Perhitungan dilakukan menggunakan total time. 
 | Image Name | Core Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-------------|-----------------|-----------------------|------------------|-----------------|
 | birds.jpg | 2           | 163              | 8                    | 3               | 174                |
