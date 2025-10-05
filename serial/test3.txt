@@ -1,11 +1,11 @@
 ================ Sobel Edge Detection ================
 Program Type : Serial
 ------------------------------------------------------
-Mode         : 1
-Threshold(s) : 128 
+Mode         : 2
+Threshold(s) : 63 127 191 
 ------------------------------------------------------
 Timing (ms)
-  Input      : 49
-  Processing : 41
-  Output     : 43
+  Input      : 39
+  Processing : 127
+  Output     : 49
 ======================================================
