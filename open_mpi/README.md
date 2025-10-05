@@ -76,12 +76,13 @@ You may also include screenshots of modified sections and highlight the differen
 - Did the parallel version produce the same output image as the serial version?  
 - Show example input and output images for both versions.  
 
-Example (replace with actual images):
+Example:
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](test_cases/birds.jpg) | ![serial](serial/test1.jpg) | ![parallel](path/to/parallel_output.jpg) |
-
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](path/to/parallel_output.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](path/to/parallel_output.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](path/to/parallel_output.jpg) |
 
 
 ### 4.2 Performance Comparison
