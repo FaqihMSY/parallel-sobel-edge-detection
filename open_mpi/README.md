@@ -1,17 +1,15 @@
 # Parallelization Report — Sobel Edge Detection with OpenMPI
 
 ## Team Information
-- **Team ID:**  
-- **Class:**  
+- **Team ID: onezerone**  
+- **Class: K01**  
 
 ### Members
 | Name      | Student ID |
 |-----------|------------|
-| Name 1    | ID1        |
-| Name 2    | ID2        |
-| Name 3    | ID3        |
-| ...       | ...        |
-
+| Najwa Kahani Fatima    | 13523043        |
+| Faqih M. Syuhada    | 13523057        |
+| Nayla Zahira    | 13523079        |
 
 
 ## List of Contents
@@ -31,17 +29,13 @@
 
 
 ## 1. Introduction
-Provide a short description of the purpose of this assignment, the Sobel edge detection algorithm in the given code, and the goal of applying OpenMPI parallelization.
-
-
+Penugasan Tugas Kecil 1 ini bertujuan untuk meningkatkan efisiensi komputasi pemrosesan gambar dengan menerapkan paralelisasi pada algoritma Sobel Edge Detection. Algoritma Sobel berfungsi untuk mendeteksi tepi (batas objek) dalam suatu citra digital dengan menghitung estimasi gradien intensitas piksel. OpenMPI digunakan untuk mencapai paralelisasi dengan membagi beban kerja _edge detection_ di antara beberapa prosesor atau node. Dengan melakukan partisi pada tugas komputasi yang cukup besar menjadi subtugas yang lebih kecil yang dikerjakan secara bersamaan, diharapkan waktu eksekusi dapat dikurangi secara signifikan dibandingkan dengan implementasi sekuensial (serial) yang memproses semua piksel secara berurutan.
 
 ## 2. Theory: Parallelizable Operations
-Explain which operations or functions in the program can be parallelized and why.  
-Examples:
-- Pixel-by-pixel convolution in the Sobel operator is independent and can be distributed across processes.  
-- Gradient magnitude and thresholding can also be computed in parallel since each pixel is independent.  
-- Image I/O is not parallelized as it does not benefit significantly from MPI.  
-
+Langkah **perhitungan sobel per piksel** dapat dilakukan secara paralel dengan alasan sebagai berikut:
+   - Data yang independen: Perhitungan gradien Sobel untuk satu piksel hanya bergantung pada nilai intensitas piksel tetangga dalam kernel 3×3. Perhitungan untuk satu piksel tidak bergantung pada hasil perhitungan piksel lain yang tidak berdekatan.
+   - Dekomposisi domain: Kode sudah mengimplementasikan teknik dekomposisi domain di mana gambar dibagi secara <xxxx misal blok/baris>. Setiap proses menerima <blok/baris> sendiri, dan setiap proses kemudian dapat menjalankan perhitungan Sobel pada baris pikselnya secara independen dan simultan tanpa harus menunggu proses lain.
+   - Beban kerja yang berat: Operasi ini adalah bagian yang paling intensif secara komputasi dalam program, sehingga menjadi kandidat utama untuk percepatan melalui komputasi paralel.
 
 ## 3. Code Changes and Implementation
 ### 3.1 Parallelization Strategy
