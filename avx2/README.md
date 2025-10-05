@@ -1,16 +1,15 @@
 # Parallelization Report — Sobel Edge Detection with AVX2
 
 ## Team Information
-- **Team ID:**  
-- **Class:**  
+- **Team ID: onezerone**  
+- **Class: K01**  
 
 ### Members
 | Name      | Student ID |
 |-----------|------------|
-| Name 1    | ID1        |
-| Name 2    | ID2        |
-| Name 3    | ID3        |
-| ...       | ...        |
+| Najwa Kahani Fatima    | 13523043        |
+| Faqih M. Syuhada    | 13523057        |
+| Nayla Zahira    | 13523079        |
 
 
 
