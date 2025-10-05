@@ -124,12 +124,11 @@ int main(int argc, char* argv[]) {
     MPI_Bcast(&mode, 1, MPI_INT, 0, MPI_COMM_WORLD);
     int threshold_count = (rank == 0) ? thresholds.size() : 0;
     MPI_Bcast(&threshold_count, 1, MPI_INT, 0, MPI_COMM_WORLD);
-
     if (rank != 0) thresholds.resize(threshold_count);
     MPI_Bcast(thresholds.data(), threshold_count, MPI_INT, 0, MPI_COMM_WORLD);
 
-    Image local_img, local_result;
-    int width = 0, num_rows = 0;
+    Image local_img;
+    int width = 0, num_rows = 0, total_height = 0;
 
     if (rank == 0) {
         // load input image
@@ -139,24 +138,24 @@ int main(int argc, char* argv[]) {
         tInput = std::chrono::duration_cast<std::chrono::milliseconds>(t1 - t0).count();
 
         width = img.w;
-        int rows_per_proc = img.h / size;
-        int remaining = img.h % size;
-
-        // send chunks to workers
-        int offset = 0;
-        for (int i = 1; i < size; i++) {
-            int send_rows = rows_per_proc + (i <= remaining ? 1 : 0);
-            MPI_Send(&width, 1, MPI_INT, i, 0, MPI_COMM_WORLD);
-            MPI_Send(&send_rows, 1, MPI_INT, i, 1, MPI_COMM_WORLD);
-            MPI_Send(&img.p[offset * width], send_rows * width, MPI_UNSIGNED_CHAR, i, 2, MPI_COMM_WORLD);
-            offset += send_rows;
-        }
-
+        total_height = img.h;
+        int rows_per_proc = total_height / size;
+        int remaining = total_height % size;
         // masster’s chunk
         num_rows = rows_per_proc + (0 < remaining ? 1 : 0);
         local_img.w = width;
         local_img.h = num_rows;
         local_img.p.assign(img.p.begin(), img.p.begin() + num_rows * width);
+        
+        // Offset untuk worker dimulai SETELAH bagian master.
+        int offset_rows = num_rows;
+        for (int i = 1; i < size; i++) {
+            int send_rows = rows_per_proc + (i < remaining ? 1 : 0);
+            MPI_Send(&width, 1, MPI_INT, i, 0, MPI_COMM_WORLD);
+            MPI_Send(&send_rows, 1, MPI_INT, i, 1, MPI_COMM_WORLD);
+            MPI_Send(&img.p[offset_rows * width], send_rows * width, MPI_UNSIGNED_CHAR, i, 2, MPI_COMM_WORLD);
+            offset_rows += send_rows;
+        }
     } else {
         // receive image metadata
         MPI_Recv(&width, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
@@ -168,32 +167,35 @@ int main(int argc, char* argv[]) {
         local_img.p.resize(num_rows * width);
         MPI_Recv(local_img.p.data(), num_rows * width, MPI_UNSIGNED_CHAR, 0, 2, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
     }
+    MPI_Bcast(&total_height, 1, MPI_INT, 0, MPI_COMM_WORLD);
 
-    // exchange ghost rows
-    unsigned char *send_top = local_img.p.data();
-    unsigned char *send_bottom = local_img.p.data() + (num_rows - 1) * width;
+
     std::vector<unsigned char> recv_top(width), recv_bottom(width);
-
     if (rank > 0) {
-        MPI_Sendrecv(send_top, width, MPI_UNSIGNED_CHAR, rank - 1, 10,
+        MPI_Sendrecv(local_img.p.data(), width, MPI_UNSIGNED_CHAR, rank - 1, 10,
                      recv_top.data(), width, MPI_UNSIGNED_CHAR, rank - 1, 11,
                      MPI_COMM_WORLD, MPI_STATUS_IGNORE);
     }
     if (rank < size - 1) {
-        MPI_Sendrecv(send_bottom, width, MPI_UNSIGNED_CHAR, rank + 1, 11,
+        MPI_Sendrecv(local_img.p.data() + (num_rows - 1) * width, width, MPI_UNSIGNED_CHAR, rank + 1, 11,
                      recv_bottom.data(), width, MPI_UNSIGNED_CHAR, rank + 1, 10,
                      MPI_COMM_WORLD, MPI_STATUS_IGNORE);
     }
 
-    // extend local image
-    Image extended = local_img;
+    Image extended;
+    extended.w = width;
+    extended.h = num_rows + (rank > 0 ? 1 : 0) + (rank < size - 1 ? 1 : 0);
+    extended.p.resize(extended.h * width);
+    
+    unsigned char* dest_ptr = extended.p.data();
     if (rank > 0) {
-        extended.h += 1;
-        extended.p.insert(extended.p.begin(), recv_top.begin(), recv_top.end());
+        std::copy(recv_top.begin(), recv_top.end(), dest_ptr);
+        dest_ptr += width;
     }
+    std::copy(local_img.p.begin(), local_img.p.end(), dest_ptr);
     if (rank < size - 1) {
-        extended.h += 1;
-        extended.p.insert(extended.p.end(), recv_bottom.begin(), recv_bottom.end());
+        dest_ptr += local_img.p.size();
+        std::copy(recv_bottom.begin(), recv_bottom.end(), dest_ptr);
     }
 
     // measure Sobel processing time
@@ -202,39 +204,45 @@ int main(int argc, char* argv[]) {
     auto t_proc1 = std::chrono::high_resolution_clock::now();
     long long proc_ms_local = std::chrono::duration_cast<std::chrono::milliseconds>(t_proc1 - t_proc0).count();
 
-    // remove ghost rows from result
+    Image local_result;
     int start_y = (rank > 0) ? 1 : 0;
-    int end_y = result_ext.h - ((rank < size - 1) ? 1 : 0);
     local_result.w = width;
-    local_result.h = end_y - start_y;
-    local_result.p.resize(local_result.h * width);
-
-    for (int y = 0; y < local_result.h; y++)
-        std::copy(result_ext.p.begin() + (start_y + y) * width,
-                  result_ext.p.begin() + (start_y + y + 1) * width,
-                  local_result.p.begin() + y * width);
-
+    local_result.h = num_rows;
+    local_result.p.assign(result_ext.p.begin() + start_y * width, 
+                          result_ext.p.begin() + (start_y + num_rows) * width);
+    std::vector<unsigned char> final_pixels;
+    std::vector<int> recvcounts, displs;
     // gather results to master
     if (rank == 0) {
-        Image final_img = local_result;
-        for (int i = 1; i < size; i++) {
-            int recv_rows;
-            MPI_Recv(&recv_rows, 1, MPI_INT, i, 3, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-            std::vector<unsigned char> recv_buf(recv_rows * width);
-            MPI_Recv(recv_buf.data(), recv_rows * width, MPI_UNSIGNED_CHAR, i, 4, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
-            final_img.p.insert(final_img.p.end(), recv_buf.begin(), recv_buf.end());
-            final_img.h += recv_rows;
-        }
+        final_pixels.resize(width * total_height);
+        recvcounts.resize(size);
+        displs.resize(size);
+    }
 
-        // save final image
+    int local_pixel_count = local_result.p.size();
+    MPI_Gather(&local_pixel_count, 1, MPI_INT, recvcounts.data(), 1, MPI_INT, 0, MPI_COMM_WORLD);
+
+    if (rank == 0) {
+        displs[0] = 0;
+        for (int i = 1; i < size; i++) {
+            displs[i] = displs[i-1] + recvcounts[i-1];
+        }
+    }
+
+    MPI_Gatherv(local_result.p.data(), local_pixel_count, MPI_UNSIGNED_CHAR,
+                final_pixels.data(), recvcounts.data(), displs.data(), MPI_UNSIGNED_CHAR,
+                0, MPI_COMM_WORLD);
+    
+    long long proc_ms_max = 0;
+    MPI_Reduce(&proc_ms_local, &proc_ms_max, 1, MPI_LONG_LONG, MPI_MAX, 0, MPI_COMM_WORLD);
+
+    if (rank == 0) {
+        Image final_img{width, total_height, final_pixels};
+
         auto t_save0 = std::chrono::high_resolution_clock::now();
         saveJPG(final_img, outputFile);
         auto t_save1 = std::chrono::high_resolution_clock::now();
         tOutput = std::chrono::duration_cast<std::chrono::milliseconds>(t_save1 - t_save0).count();
-
-        // compute max processing time among all ranks
-        long long proc_ms_max = 0;
-        MPI_Reduce(&proc_ms_local, &proc_ms_max, 1, MPI_LONG_LONG, MPI_MAX, 0, MPI_COMM_WORLD);
 
         std::cout << "\n================ Sobel Edge Detection ================\n";
         std::cout << "Program Type : Distributed MPI (no threads)\n";
@@ -253,13 +261,6 @@ int main(int argc, char* argv[]) {
         std::cout << "  Processing : " << proc_ms_max << " (max across ranks)\n";
         std::cout << "  Output     : " << tOutput << "\n";
         std::cout << "======================================================\n";
-    } else {
-        // worker sends result back to root
-        MPI_Send(&local_result.h, 1, MPI_INT, 0, 3, MPI_COMM_WORLD);
-        MPI_Send(local_result.p.data(), local_result.h * width, MPI_UNSIGNED_CHAR, 0, 4, MPI_COMM_WORLD);
-
-        // wend its processing time to root
-        MPI_Reduce(&proc_ms_local, nullptr, 1, MPI_LONG_LONG, MPI_MAX, 0, MPI_COMM_WORLD);
     }
 
     MPI_Finalize();

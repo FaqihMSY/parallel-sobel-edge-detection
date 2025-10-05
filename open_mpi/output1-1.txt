@@ -9,7 +9,7 @@ Mode         : 0
 Image W x H  : 356 x 200
 ------------------------------------------------------
 Timing (ms)
-  Input      : 163
-  Processing : 8 (max across ranks)
-  Output     : 3
+  Input      : 9
+  Processing : 3 (max across ranks)
+  Output     : 1
 ======================================================

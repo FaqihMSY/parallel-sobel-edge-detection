@@ -5,12 +5,12 @@ Rank 1 of 2 running on Tucil-Sisparter2
 Program Type : Distributed MPI (no threads)
 Processes    : 2
 ------------------------------------------------------
-Mode         : 2
-Threshold(s) : 63 127 191 
+Mode         : 1
+Threshold(s) : 128 
 Image W x H  : 1200 x 628
 ------------------------------------------------------
 Timing (ms)
-  Input      : 14
-  Processing : 246 (max across ranks)
-  Output     : 9
+  Input      : 20
+  Processing : 74 (max across ranks)
+  Output     : 10
 ======================================================
