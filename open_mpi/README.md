@@ -140,4 +140,70 @@ List any references you used (books, lecture notes, research papers, or online s
 
 
 ## 9. How to Run
-How to run the programs (compiling and running process must atleast)
+1. Clone Repository
+   ```bash
+      git clone https://github.com/labsister22/tugas-kecil-if3130-sistem-paralel-dan-terdistribusi-onezerone.git
+   ```
+2. Install dependencies pada Master VM lalu lakukan cloning ke 3 Worker VM lainnya.
+   ```bash
+      su -
+      apt update
+      apt install openssh-server -y
+      systemctl status ssh
+      apt install openmpi-bin openmpi-common libopenmpi-dev
+      apt install libopencv-dev
+      apt install g++ build-essential
+   ```
+3. Generate ssh key pada master VM
+   Pastikan setiap VM memiliki ip dan hostname yang berbeda. Gunakan host-only adapter pada network settings.
+   ```bash
+      ssh-keygen -t rsa -b 4096
+      ssh-copy-id {username}@{ip-worker1}
+      ssh-copy-id {username}@{ip-worker2}
+      ssh-copy-id {username}@{ip-worker3}
+   ```
+5. Konfigurasi hostfile pada master VM
+   sesuaikan ip dan slots sesuai kebutuhan
+   ```bash
+      nano hostfile
+      192.168.56.101 slots=2
+      192.168.56.102 slots=2
+      192.168.56.103 slots=2
+      192.168.56.104 slots=2
+   ```
+6. Kirimkan file mpi.cpp dan input images ke master VM
+   ```bash
+      scp mpi.cpp {username}@{ip-masterVM}:/home/{username}/
+      scp birds.jpg {username}@{ip-masterVM}:/home/{username}/
+      scp fish.jpg {username}@{ip-masterVM}:/home/{username}/
+      scp lion.jpg {username}@{ip-masterVM}:/home/{username}/
+   ```
+7. Kompilasi file mpi.cpp menjadi file binary pada master VM kemudian kirimkan file binary beserta input images pada seluruh worker VM
+   ```bash
+      mpic++ mpi.cpp -o mpi `pkg-config --cflags --libs opencv4`
+      scp mpi {username}@{ip-worker-tujuan}:/home/{username}/
+      scp birds.jpg {username}@{ip-worker-tujuan}:/home/{username}/
+      scp fish.jpg {username}@{ip-worker-tujuan}:/home/{username}/
+      scp lion.jpg {username}@{ip-worker-tujuan}:/home/{username}/
+   ```
+8. Jalankan program
+   ```bash
+      mpirun --hostfile hostfile ./mpi birds.jpg output1.jpg > output1.txt
+      mpirun --hostfile hostfile ./mpi fish.jpg output2.jpg > output2.txt
+      mpirun --hostfile hostfile ./mpi lion.jpg output3.jpg > output3.txt
+   ```
+9. Untuk menganalisis output.txt, gunakan perintah:
+   ```bash
+      cat output1.txt
+      cat output2.txt
+      cat output3.txt
+   ```
+10. Untuk menganalisis output image, buka Command Prompt lalu jalankan:
+   ```bash
+      scp {username}@{ip-masterVM}:/home/{username}/output1.jpg C:\Users\USER\Pictures\
+      scp {username}@{ip-masterVM}:/home/{username}/output2.jpg C:\Users\USER\Pictures\
+      scp {username}@{ip-masterVM}:/home/{username}/output3.jpg C:\Users\USER\Pictures\
+
+      //sesuaikan output path
+
+   ```
