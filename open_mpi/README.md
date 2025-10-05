@@ -98,14 +98,14 @@ Example:
 | Image Name | Core Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-------------|-----------------|-----------------------|------------------|-----------------|
 | birds.jpg | 2           | 163              | 8                    | 3               | 174                |
-| birds.jpg | 4           |                 |                      |                  |                 |
-| birds.jpg | 8           |                 |                      |                  |                 |
+| birds.jpg | 4           | 8                | 0                     | 1                 | 9                |
+| birds.jpg | 8           | 11                | 0                     | 2                 | 13                |
 | fish.jpg | 2           | 99               | 928                  | 81               | 1108            |
-| fish.jpg | 4           |                 |                       |                  |                 |
-| fish.jpg | 8           |                 |                       |                  |                 |
+| fish.jpg | 4           | 93                | 12                      | 17                 | 122                |
+| fish.jpg | 8           | 121                | 7                      |  27                | 155                |
 | lion.jpg | 2           | 14              | 246                   | 9                | 269             |
-| lion.jpg | 4           |                 |                       |                  |                 |
-| lion.jpg | 8           |                 |                       |                  |                 |
+| lion.jpg | 4           |  8               |  6                     |  5                | 19                |
+| lion.jpg | 8           | 9                |  4                     | 4                 |  17               |
 
 
 
