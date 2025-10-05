@@ -80,7 +80,7 @@ Example (replace with actual images):
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](path/to/input.jpg) | ![serial](path/to/serial_output.jpg) | ![parallel](path/to/parallel_output.jpg) |
+| ![input](test_cases/birds.jpg) | ![serial](serial/test1.jpg) | ![parallel](path/to/parallel_output.jpg) |
 
 
 
@@ -89,9 +89,9 @@ Example (replace with actual images):
 #### Serial Version
 | Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-----------------|-----------------------|------------------|-----------------|
-| image1.jpg |                 |                       |                  |                 |
-| image2.jpg |                 |                       |                  |                 |
-| image3.jpg |                 |                       |                  |                 |
+| birds.jpg  | 76              | 9                     | 14               | 99              |
+| fish.jpg   | 223             | 418                   | 123              | 764             |
+| lion.jpg   | 49              | 41                    | 43               | 133             |
 
 #### Parallel Version
 | Image Name | Core Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
