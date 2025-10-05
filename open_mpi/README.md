@@ -199,11 +199,10 @@ List any references you used (books, lecture notes, research papers, or online s
       cat output3.txt
    ```
 10. Untuk menganalisis output image, buka Command Prompt lalu jalankan:
-   ```bash
+    ```bash
       scp {username}@{ip-masterVM}:/home/{username}/output1.jpg C:\Users\USER\Pictures\
       scp {username}@{ip-masterVM}:/home/{username}/output2.jpg C:\Users\USER\Pictures\
       scp {username}@{ip-masterVM}:/home/{username}/output3.jpg C:\Users\USER\Pictures\
 
       //sesuaikan output path
-
-   ```
+    ```
