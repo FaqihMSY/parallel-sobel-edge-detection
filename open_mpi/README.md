@@ -80,9 +80,9 @@ Example:
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](path/to/parallel_output.jpg) |
-| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](path/to/parallel_output.jpg) |
-| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](path/to/parallel_output.jpg) |
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](output1-1.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](output2-1.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](output3-1.jpg) |
 
 
 ### 4.2 Performance Comparison
