@@ -1,0 +1,16 @@
+Rank 0 of 2 running on Tucil-Sisparter
+Rank 1 of 2 running on Tucil-Sisparter2
+
+================ Sobel Edge Detection ================
+Program Type : Distributed MPI (no threads)
+Processes    : 2
+------------------------------------------------------
+Mode         : 1
+Threshold(s) : 128 
+Image W x H  : 3086 x 2318
+------------------------------------------------------
+Timing (ms)
+  Input      : 99
+  Processing : 928 (max across ranks)
+  Output     : 81
+======================================================
