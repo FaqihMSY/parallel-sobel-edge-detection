@@ -62,9 +62,7 @@ Dalam program ini, pembagian beban kerja dilakukan di tingkat data menggunakan A
 Pada konvolusi Sobel, perhitungan gradien horizontal (Gx) dan vertikal (Gy), serta magnitude gradien dapat dihitung secara paralel untuk beberapa piksel sekaligus. Untuk mode 0 dan mode 1, operasi thresholding berupa komparasi dengan _threshold_ juga dilakukan dengan operasi SIMD. Dengan pendekatan ini, seluruh citra tetap diproses oleh satu proses, tetapi instruksi SIMD memungkinkan pemrosesan banyak piksel secara simultan. Hal ini secara efektif membagi beban komputasi di dalam inti CPU dan meningkatkan performa tanpa memerlukan pembagian antar proses.
 
 ### 3.2 Code Modifications
-Document the changes you made to the code. Use **before vs after** snippets and provide explanations.
-
-Example:
+Berikut adalah perubahan utama yang dilakukan.
 
 ```cpp
 // Serial version loop
@@ -200,6 +198,7 @@ Berikut adalah perbandingan performansi dari program sekuensial (n = 4) dan para
 
 
 ### 4.3 Speedup and Efficiency
+Berikut adalah perhitungan hasil test case dengan metriks speedup dan efficiency pada percobaan bins (n) = 4.
 - **Speedup** = Serial Time / Parallel Time  
 - **Efficiency** = Speedup / Number of Processes
 
