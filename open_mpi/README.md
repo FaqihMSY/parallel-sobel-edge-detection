@@ -97,12 +97,15 @@ Example:
 #### Parallel Version
 | Image Name | Core Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-------------|-----------------|-----------------------|------------------|-----------------|
-| image1.jpg | 2           |                 |                       |                  |                 |
-| image1.jpg | 4           |                 |                       |                  |                 |
-| image1.jpg | 8           |                 |                       |                  |                 |
-| image2.jpg | 2           |                 |                       |                  |                 |
-| image2.jpg | 4           |                 |                       |                  |                 |
-| image2.jpg | 8           |                 |                       |                  |                 |
+| birds.jpg | 2           | 163              | 8                    | 3               | 174                |
+| birds.jpg | 4           |                 |                      |                  |                 |
+| birds.jpg | 8           |                 |                      |                  |                 |
+| fish.jpg | 2           | 99               | 928                  | 81               | 1108            |
+| fish.jpg | 4           |                 |                       |                  |                 |
+| fish.jpg | 8           |                 |                       |                  |                 |
+| lion.jpg | 2           | 14              | 246                   | 9                | 269             |
+| lion.jpg | 4           |                 |                       |                  |                 |
+| lion.jpg | 8           |                 |                       |                  |                 |
 
 
 
@@ -188,9 +191,9 @@ List any references you used (books, lecture notes, research papers, or online s
    ```
 8. Jalankan program
    ```bash
-      mpirun --hostfile hostfile ./mpi birds.jpg output1.jpg > output1.txt
-      mpirun --hostfile hostfile ./mpi fish.jpg output2.jpg > output2.txt
-      mpirun --hostfile hostfile ./mpi lion.jpg output3.jpg > output3.txt
+      mpirun --hostfile hostfile ./mpi 0 birds.jpg output1.jpg > output1.txt
+      mpirun --hostfile hostfile ./mpi 1 fish.jpg output2.jpg > output2.txt
+      mpirun --hostfile hostfile ./mpi 4 lion.jpg output3.jpg > output3.txt
    ```
 9. Untuk menganalisis output.txt, gunakan perintah:
    ```bash
