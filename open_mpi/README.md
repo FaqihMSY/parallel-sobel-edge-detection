@@ -34,12 +34,14 @@ Penugasan Tugas Kecil 1 ini bertujuan untuk meningkatkan efisiensi komputasi pem
 ## 2. Theory: Parallelizable Operations
 Langkah **perhitungan sobel per piksel** dapat dilakukan secara paralel dengan alasan sebagai berikut:
    - Data yang independen: Perhitungan gradien Sobel untuk satu piksel hanya bergantung pada nilai intensitas piksel tetangga dalam kernel 3×3. Perhitungan untuk satu piksel tidak bergantung pada hasil perhitungan piksel lain yang tidak berdekatan.
-   - Dekomposisi domain: Kode sudah mengimplementasikan teknik dekomposisi domain di mana gambar dibagi secara <xxxx misal blok/baris>. Setiap proses menerima <blok/baris> sendiri, dan setiap proses kemudian dapat menjalankan perhitungan Sobel pada baris pikselnya secara independen dan simultan tanpa harus menunggu proses lain.
+   - Dekomposisi domain: Kode sudah mengimplementasikan teknik dekomposisi domain di mana gambar dibagi berdasarkan baris. Setiap proses menerima baris-baris sendiri, dan setiap proses kemudian dapat menjalankan perhitungan Sobel pada baris pikselnya secara independen dan simultan tanpa harus menunggu proses lain.
    - Beban kerja yang berat: Operasi ini adalah bagian yang paling intensif secara komputasi dalam program, sehingga menjadi kandidat utama untuk percepatan melalui komputasi paralel.
 
 ## 3. Code Changes and Implementation
 ### 3.1 Parallelization Strategy
-Describe how the workload is divided among MPI processes (e.g., row-wise distribution, block distribution). Mention how many processes you tested.
+Pekerjaan dibagi secara **row-wise distributio**n, yaitu setiap proses MPI memproses sejumlah baris tertentu dari gambar. Proses dengan rank 0 membaca seluruh gambar, lalu membagi data menjadi beberapa potongan horizontal (strip) sesuai jumlah proses. Setiap proses menerima bagian citra yang ukurannya hampir sama, termasuk satu baris tambahan di atas dan bawah (ghost row) untuk menghitung tepi di perbatasan.
+
+Pengujian dilakukan dengan beberapa jumlah proses, mulai dari 2 hingga 8 proses pada dua VM berbeda, untuk melihat pengaruh pembagian beban dan komunikasi antar node terhadap kinerja. Test case birds.jpg menggunakan mode 0, fish.jpg menggunakan mode 1, dan lion.jpg menggunakan mode 2 dengan jumlah bins sebanyak 4 (3 threshold).
 
 ### 3.2 Code Modifications
 Berikut adalah perubahan utama pada kode untuk menjalankan komputasi paralel pada program ini
@@ -66,22 +68,18 @@ int offset = 0;
             offset += send_rows;
         }
 ```
-You may also include screenshots of modified sections and highlight the differences.
-
-
 ## 4. Results and Evaluation
 
 ### 4.1 Correctness
-- Did the parallel version produce the same output image as the serial version?  
-- Show example input and output images for both versions.  
+Komputasi versi paralel menghasilkan citra keluaran yang sama dengan versi serial. Hal ini karena algoritma Sobel yang digunakan identik, hanya cara pembagian dan pemrosesannya yang berbeda. Setiap proses MPI mengolah bagian citra masing-masing, kemudian hasilnya digabungkan kembali oleh proses utama tanpa mengubah nilai piksel. Sebagai contoh, citra input berupa gambar gambar-gambar di bawah ini identik pada kedua versi. Perbedaannya hanya pada waktu eksekusi—versi paralel memproses lebih cepat pada citra berukuran besar karena komputasi dibagi ke beberapa proses secara bersamaan.
 
 Example:
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](output1-1.jpg) |
-| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](output2-1.jpg) |
-| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](output3-1.jpg) |
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](birds0c8.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](fish1c8.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](lion4c8.jpg)  |
 
 
 ### 4.2 Performance Comparison
@@ -115,31 +113,20 @@ Example:
 
 
 ## 5. Discussion
-- What worked well in your parallelization approach?  
-- What challenges did you face (data distribution, communication, synchronization)?  
-- Did you notice any overhead, and how did it affect performance?  
+Pendekatan paralelisasi dengan pembagian kerja secara row-wise berjalan dengan baik karena setiap proses MPI mendapat bagian citra yang relatif seimbang untuk diproses. Komunikasi antar proses juga efisien karena hanya melibatkan pertukaran data kecil berupa _ghost row_ di batas antar potongan citra. Selain itu, penggunaan MPI_Sendrecv membantu mencegah deadlock saat bertukar data, dan hasil akhirnya dapat digabung kembali tanpa kehilangan informasi tepi citra. Pendekatan ini memberikan performansi yang baik terutama pada citra berukuran besar. <br>
 
+Tantangan utama dalam implementasi kode terletak pada pembagian data dan komunikasi antar proses. Diperlukan perhitungan yang tepat untuk menentukan jumlah baris yang dikirim ke setiap proses, termasuk pengelolaan _ghost row_ agar hasil tepi di perbatasan tetap akurat. Selain itu, pengaturan sinkronisasi agar semua proses selesai memproses sebelum hasil digabung juga penting. Tantangan tambahan juga dihadapi saat menjalankan program pada beberapa VM, terutama dalam konfigurasi IP, SSH tanpa password, dan penyamaan lingkungan MPI di setiap VM. <br>
 
+Terdapat overhead komunikasi dan sinkronisasi antar proses, terutama saat ukuran gambar kecil atau jumlah proses terlalu banyak. Overhead ini berasal dari pengiriman data, pertukaran _ghost row_, serta waktu inisialisasi MPI di beberapa node. Sehingga memberikan dampak untuk citra kecil versi paralel bisa lebih lambat dari versi serial. Namun, pada citra berukuran besar, beban komputasi yang tinggi membuat overhead tersebut menjadi relatif kecil sehingga paralelisasi tetap memberikan percepatan _performance_ program.
 
 ## 6. Conclusion
-Summarize your findings:  
-- Was parallelization effective?  
-- Did it improve performance significantly?  
-- Any tradeoffs between computation speed and communication overhead?  
-
-
+Paralisasi terbukti cukup efektif dalam meningkatkan kinerja program, terutama pada gambar berukuran besar yang membutuhkan banyak komputasi. Dengan membagi beban kerja ke beberapa proses, waktu eksekusi berkurang secara signifikan dibanding versi serial. Namun, terdapat _trade-off_ antara kecepatan komputasi dan _communication overhead_, yaitu semakin banyak proses yang digunakan, semakin besar pula biaya komunikasi dan sinkronisasi antar proses. Pada gambar berukuran kecil, overhead ini dapat mengimbangi keuntungan paralelisasi, tetapi pada gambar berukuran besar, peningkatan kecepatan tetap terasa dan efisiensi paralel mencapai hasil yang baik.
 
 ## 7. Additional Notes (Optional)
-- Suggestions for further improvement (e.g., using hybrid MPI + OpenMP).  
-- Observations for different input sizes (small vs large images).  
-- Any optimizations beyond the basic parallelization.  
-
-
+Untuk pengembangan lebih lanjut, program dapat ditingkatkan menggunakan pendekatan hybrid menggunakan MPI + OpenMP agar setiap proses MPI juga memanfaatkan paralelisasi multithreading di dalam node (VM), sehingga _resource_ CPU dapat digunakan lebih efisien. Berdasarkan observasi, citra berukuran kecil tidak menunjukkan peningkatan kinerja yang signifikan karena overhead komunikasi lebih besar dibanding beban komputasi, sedangkan citra besar memberikan percepatan yang jelas. Selain itu, optimisasi dapat dilakukan dengan mengurangi frekuensi pertukaran _ghost row_, menggunakan teknik non-blocking communication seperti MPI_Isend dan MPI_Irecv, serta menerapkan read dan write file secara paralel untuk mengurangi bottleneck pada proses I/O.
 
 ## 8. References
-List any references you used (books, lecture notes, research papers, or online sources).
-
-
+- OPEN MPI Documentation: https://www.open-mpi.org/doc/
 
 ## 9. How to Run
 1. Clone Repository
