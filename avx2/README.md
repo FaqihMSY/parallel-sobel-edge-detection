@@ -241,4 +241,21 @@ Selain SIMD, optimisasi lain yang bisa diterapkan termasuk meminimalkan konversi
 - [C++ SIMD (AVX2) Part 1](https://www.youtube.com/watch?v=-ICr0WmNxGg)
 
 ## 9. How to Run
-How to run the programs (compiling and running process must atleast)
+1. Clone Repository
+   ```bash
+      git clone https://github.com/labsister22/tugas-kecil-if3130-sistem-paralel-dan-terdistribusi-onezerone.git
+   ```
+2. Install library OpenCV dan g++ Compiler pada Komputer
+   ```bash
+      sudo update
+      sudo apt install libopencv-dev
+      sudo apt install g++ build-essential
+   ```
+3. Pindah ke direktori AVX2, lalu compile kode pada file avx2.cpp
+   ```bash
+      g++ -mavx2 avx2.cpp -o avx2 `pkg-config --cflags --libs opencv4` 
+   ```
+4. Jalankan binary file avx2
+   ```bash
+      ./avx2 <n jumlah bins> <input>.jpg <output>.jpg > <output>.txt 
+   ```
