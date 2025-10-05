@@ -42,9 +42,7 @@ Langkah **perhitungan sobel per piksel** dapat dilakukan secara paralel dengan a
 Describe how the workload is divided among MPI processes (e.g., row-wise distribution, block distribution). Mention how many processes you tested.
 
 ### 3.2 Code Modifications
-Document the changes you made to the code. Use **before vs after** snippets and provide explanations.
-
-Example:
+Berikut adalah perubahan utama pada kode untuk menjalankan komputasi paralel pada program ini
 
 ```cpp
 // Serial version loop
@@ -54,18 +52,19 @@ for (int y = 1; y < in.h - 1; y++) {
     }
 }
 ```
-With this
+diubah menjadi
 ``` cpp
 // Parallel version with MPI (row distribution example)
-int rowsPerProcess = in.h / world_size;
-int startRow = rank * rowsPerProcess;
-int endRow   = (rank == world_size - 1) ? in.h - 1 : (startRow + rowsPerProcess);
-
-for (int y = startRow; y < endRow; y++) {
-    for (int x = 1; x < in.w - 1; x++) {
-        ...
-    }
-}
+int rows_per_proc = img.h / size;
+int remaining = img.h % size;
+int offset = 0;
+        for (int i = 1; i < size; i++) {
+            int send_rows = rows_per_proc + (i <= remaining ? 1 : 0);
+            MPI_Send(&width, 1, MPI_INT, i, 0, MPI_COMM_WORLD);
+            MPI_Send(&send_rows, 1, MPI_INT, i, 1, MPI_COMM_WORLD);
+            MPI_Send(&img.p[offset * width], send_rows * width, MPI_UNSIGNED_CHAR, i, 2, MPI_COMM_WORLD);
+            offset += send_rows;
+        }
 ```
 You may also include screenshots of modified sections and highlight the differences.
 
