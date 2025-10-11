@@ -1,16 +1,15 @@
-# Parallelization Report — Sobel Edge Detection with OpenMP
+# Parallelization Report — Sobel Edge Detection with OpenMPI
 
 ## Team Information
-- **Team ID:**  
-- **Class:**  
+- **Team ID: onezerone**  
+- **Class: K01**  
 
 ### Members
-| Name      | Student ID |
-|-----------|------------|
-| Name 1    | ID1        |
-| Name 2    | ID2        |
-| Name 3    | ID3        |
-| ...       | ...        |
+| Name                   | Student ID      |
+|------------------------|-----------------|
+| Najwa Kahani Fatima    | 13523043        |
+| Faqih M. Syuhada       | 13523057        |
+| Nayla Zahira           | 13523079        |
 
 
 
@@ -31,7 +30,8 @@
 
 
 ## 1. Introduction
-Provide a short description of the purpose of this assignment, the Sobel edge detection algorithm in the given code, and the goal of applying OpenMPI parallelization.
+Penugasan Tugas Kecil 2 ini bertujuan untuk meningkatkan efisiensi komputasi dalam pemrosesan citra digital dengan menerapkan paralelisasi berbasis OpenMP pada algoritma Sobel Edge Detection. Algoritma Sobel digunakan untuk mendeteksi tepi (edge) dalam gambar dengan menghitung estimasi gradien intensitas piksel pada arah horizontal dan vertikal.
+Perhitungan ini memerlukan operasi konvolusi pada setiap piksel yang relatif mahal secara komputasi bila dijalankan secara sekuensial. Dengan memanfaatkan OpenMP, tugas komputasi Sobel dapat diparalelkan menggunakan shared memory model, di mana beberapa thread bekerja secara bersamaan dalam satu ruang memori. Setiap thread memproses sebagian baris citra (domain decomposition), sehingga keseluruhan waktu eksekusi dapat berkurang signifikan dibandingkan implementasi serial yang memproses seluruh piksel secara berurutan.
 
 
 
@@ -45,7 +45,7 @@ Examples:
 
 ## 3. Code Changes and Implementation
 ### 3.1 Parallelization Strategy
-Describe how the workload is divided among MPI processes (e.g., row-wise distribution, block distribution). Mention how many processes you tested.
+Pendekatan paralelisasi dilakukan dengan membagi domain citra berdasarkan baris piksel (rows) sehingga masing-masing thread menangani subset baris yang berbeda. Dengan shared memory model, seluruh thread membaca data dari citra input yang sama dan menuliskan hasilnya ke buffer keluaran yang sama dengan indeks yang berbeda untuk tiap piksel sehingga tidak terjadi konflik data (race condition).
 
 ### 3.2 Code Modifications
 Document the changes you made to the code. Use **before vs after** snippets and provide explanations.
@@ -62,32 +62,27 @@ for (int y = 1; y < in.h - 1; y++) {
 ```
 With this
 ``` cpp
-// Parallel version with MPI (row distribution example)
-int rowsPerProcess = in.h / world_size;
-int startRow = rank * rowsPerProcess;
-int endRow   = (rank == world_size - 1) ? in.h - 1 : (startRow + rowsPerProcess);
-
-for (int y = startRow; y < endRow; y++) {
+// Parallel version with OpenMP (row distribution)
+#pragma omp parallel for collapse(2) schedule(static)
+for (int y = 1; y < in.h - 1; y++) {
     for (int x = 1; x < in.w - 1; x++) {
         ...
     }
 }
 ```
-You may also include screenshots of modified sections and highlight the differences.
-
 
 ## 4. Results and Evaluation
 
 ### 4.1 Correctness
-- Did the parallel version produce the same output image as the serial version?  
-- Show example input and output images for both versions.  
+Komputasi versi paralel menghasilkan citra keluaran yang sama dengan versi serial. Hal ini karena algoritma Sobel yang digunakan identik, hanya cara pembagian dan pemrosesannya yang berbeda. Dalam versi paralel, setiap thread menghitung gradien untuk subset baris piksel secara mandiri menggunakan model shared memory, kemudian seluruh hasil ditulis langsung ke buffer keluaran bersama tanpa mengubah nilai piksel dari thread lain. Dengan demikian, tidak terdapat perbedaan hasil antara versi serial dan versi paralel. Perbedaannya hanya terletak pada waktu eksekusi, di mana versi paralel memproses citra berukuran besar dengan jauh lebih cepat karena beban kerja dibagi secara simultan antar-thread. Sebagai contoh, hasil pengujian berikut menunjukkan bahwa citra keluaran versi serial dan OpenMP parallel menghasilkan output yang identik.
 
-Example (replace with actual images):
+Example:
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](path/to/input.jpg) | ![serial](path/to/serial_output.jpg) | ![parallel](path/to/parallel_output.jpg) |
-
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](test1.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](test2.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](test3.jpg)  |
 
 
 ### 4.2 Performance Comparison
@@ -95,9 +90,9 @@ Example (replace with actual images):
 #### Serial Version
 | Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-----------------|-----------------------|------------------|-----------------|
-| image1.jpg |                 |                       |                  |                 |
-| image2.jpg |                 |                       |                  |                 |
-| image3.jpg |                 |                       |                  |                 |
+| birds.jpg  | 76              | 9                     | 14               | 99              |
+| fish.jpg   | 223             | 418                   | 123              | 764             |
+| lion.jpg   | 49              | 41                    | 43               | 133             |
 
 #### Parallel Version
 | Image Name | Core Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
