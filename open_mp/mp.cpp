@@ -40,7 +40,7 @@ Image sobel(const Image &in, int mode, const std::vector<int>& thresholds) {
     int Gy[3][3]={{1,2,1},{0,0,0},{-1,-2,-1}};
     Image out=in;
 
-    #pragma omp parallel for schedule(static)
+    #pragma omp parallel for collapse(2) schedule(static)
     for(int y=1;y<in.h-1;y++){
         for(int x=1;x<in.w-1;x++){
             int sx=0, sy=0;
@@ -120,7 +120,7 @@ int main(int argc,char*argv[]){
     auto tOutput = std::chrono::duration_cast<std::chrono::milliseconds>(t3-t2).count();
 
     std::cout << "================ Sobel Edge Detection ================\n";
-    std::cout << "Program Type : Serial\n";
+    std::cout << "Program Type : OpenMP Parallel\n";
     std::cout << "------------------------------------------------------\n";
     std::cout << "Mode         : " << mode << "\n";
     if (!thresholds.empty()) {

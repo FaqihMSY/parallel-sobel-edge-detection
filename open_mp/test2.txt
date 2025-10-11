@@ -1,11 +1,11 @@
 ================ Sobel Edge Detection ================
-Program Type : Serial
+Program Type : OpenMP Parallel
 ------------------------------------------------------
 Mode         : 1
 Threshold(s) : 128 
 ------------------------------------------------------
 Timing (ms)
-  Input      : 169
+  Input      : 167
   Processing : 173
-  Output     : 103
+  Output     : 90
 ======================================================
