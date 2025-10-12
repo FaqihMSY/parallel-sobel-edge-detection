@@ -77,9 +77,9 @@ Example:
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](../test_cases/birds.jpg) | ![serial](../serial/test1.jpg) | ![parallel](birds0c8.jpg) |
-| ![input](../test_cases/fish.jpg) | ![serial](../serial/test2.jpg) | ![parallel](fish1c8.jpg) |
-| ![input](../test_cases/lion.jpg) | ![serial](../serial/test3.jpg) | ![parallel](lion4c8.jpg)  |
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/birds0.jpg) | ![parallel](birds0c8.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/fish1.jpg) | ![parallel](fish1c8.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/lion4.jpg) | ![parallel](lion4c8.jpg)  |
 
 
 ### 4.2 Performance Comparison
