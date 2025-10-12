@@ -93,21 +93,20 @@ Example:
 | lion.jpg   | 49              | 41                    | 43               | 133             |
 
 #### Parallel Version
-| Image Name | Core Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
-|------------|-------------|-----------------|-----------------------|------------------|-----------------|
-| image1.jpg | 2           |                 |                       |                  |                 |
-| image1.jpg | 4           |                 |                       |                  |                 |
-| image1.jpg | 8           |                 |                       |                  |                 |
-| image2.jpg | 2           |                 |                       |                  |                 |
-| image2.jpg | 4           |                 |                       |                  |                 |
-| image2.jpg | 8           |                 |                       |                  |                 |
-
+| Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
+|------------|-----------------|-----------------------|------------------|-----------------|
+| birds.jpg  | 20              | 1                     | 24               | 45              |
+| fish.jpg   | 165             | 153                   | 93               | 411             |
+| lion.jpg   | 22              | 47                    | 50               | 119             |
 
 
 ### 4.3 Speedup and Efficiency
-- **Speedup** = Serial Time / Parallel Time  
-- **Efficiency** = Speedup / Number of Processes  
-
+Perhitungan dilakukan menggunakan total time agar dapat mempertimbangkan overhead waktu insialisasi thread OpenMP.
+| Image Name | Serial Time (ms) | Parallel Time (ms) | Speedup | Efficiency |
+|------------|-----------------|---------------------|---------|------------|
+| birds.jpg  | 99              | 45                  | 2.2     | 27.5       |
+| fish.jpg   | 764             | 411                 | 1.86    | 23.25%     |
+| lion.jpg   | 133             | 119                 | 1.12    | 14%        |
 
 
 ## 5. Discussion
