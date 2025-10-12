@@ -107,6 +107,8 @@ int main(int argc,char*argv[]){
         }
     }
 
+    int numThreads = omp_get_max_threads();
+
     auto t0 = std::chrono::high_resolution_clock::now();
     Image img=loadJPG(inputFile);
     auto t1 = std::chrono::high_resolution_clock::now();
@@ -121,6 +123,7 @@ int main(int argc,char*argv[]){
 
     std::cout << "================ Sobel Edge Detection ================\n";
     std::cout << "Program Type : OpenMP Parallel\n";
+    std::cout << "Number of Threads : " << numThreads << "\n";
     std::cout << "------------------------------------------------------\n";
     std::cout << "Mode         : " << mode << "\n";
     if (!thresholds.empty()) {
