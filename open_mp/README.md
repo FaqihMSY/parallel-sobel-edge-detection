@@ -95,18 +95,18 @@ Example:
 #### Parallel Version
 | Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-----------------|-----------------------|------------------|-----------------|
-| birds.jpg  | 20              | 1                     | 24               | 45              |
-| fish.jpg   | 165             | 153                   | 93               | 411             |
-| lion.jpg   | 22              | 47                    | 50               | 119             |
+| birds.jpg  | 15              | 1                     | 15               | 31              |
+| fish.jpg   | 167             | 173                   | 90               | 430             |
+| lion.jpg   | 18              | 49                    | 52               | 120             |
 
 
 ### 4.3 Speedup and Efficiency
 Perhitungan dilakukan menggunakan total time agar dapat mempertimbangkan overhead waktu insialisasi thread OpenMP.
 | Image Name | Serial Time (ms) | Parallel Time (ms) | Speedup | Efficiency |
 |------------|-----------------|---------------------|---------|------------|
-| birds.jpg  | 99              | 45                  | 2.2     | 27.5       |
-| fish.jpg   | 764             | 411                 | 1.86    | 23.25%     |
-| lion.jpg   | 133             | 119                 | 1.12    | 14%        |
+| birds.jpg  | 99              | 31                  | 3.19    | 39.9%      |
+| fish.jpg   | 764             | 430                 | 1.78    | 22.21%     |
+| lion.jpg   | 133             | 120                 | 1.11    | 13.85%     |
 
 
 ## 5. Discussion
