@@ -4,7 +4,7 @@ Program Type : AVX2 (SIMD)
 Mode         : 0
 ------------------------------------------------------
 Timing (ms)
-  Input      : 21
-  Processing : 1
-  Output     : 17
+  Input      : 12
+  Processing : 0
+  Output     : 7
 ======================================================
