@@ -66,8 +66,8 @@ Image avx2_sobel(const Image &img, int mode, const std::vector<int>& thresholds)
             for (int j = -1; j <= 1; j++) {
                 for (int i = -1; i <= 1; i++) {
                     const unsigned char* p_start = &img.p[((j + y) * width) + (i + x)]; // take start pixel pointer
-                    __m128i raw = _mm_loadl_epi64((const __m128i*)p_start); // load lower to simd array
-                    __m256i data = _mm256_cvtepu8_epi32(raw); // convert to signed 32-bit int simd array
+                    __m256i raw = _mm256_loadu_si256((const __m256i*)p_start); // load 32 bytes using AVX2 -> convert lower 8 bytes
+                    __m256i data = _mm256_cvtepu8_epi32(_mm256_castsi256_si128(raw)); // convert to signed 32-bit int simd array
 
                     // init 256-bit vector with scalar int val from Gx and Gy -> multiply lower (to get 32-bit int) -> adds all
                     int wx = Gx[j+1][i+1];
@@ -94,27 +94,24 @@ Image avx2_sobel(const Image &img, int mode, const std::vector<int>& thresholds)
                 __m256i min = _mm256_setzero_si256();
                 __m256i max = _mm256_set1_epi32(255);
                 __m256i res = _mm256_min_epi32(_mm256_max_epi32(mag, min), max);
+                _mm256_store_si256((__m256i*)temp, res);
 
-                __m128i lo = _mm256_castsi256_si128(res);        // lower 128 bits
-                __m128i hi = _mm256_extracti128_si256(res, 1);   // upper 128 bits
+                for(int i = 0; i < 8; i++) {
+                    out_ptr[i] = static_cast<unsigned char>(temp[i]);
+                }
 
-                __m128i packed16 = _mm_packs_epi32(lo, hi);      // signed saturate 32 -> 16
-                __m128i packed8 = _mm_packus_epi16(packed16, _mm_setzero_si128()); // unsigned saturate 16 -> 8
-                _mm_storel_epi64((__m128i*)out_ptr, packed8);
             } else if (mode == 1) {               
                 __m256i thres = _mm256_set1_epi32(thresholds[0]);
                 __m256i mask = _mm256_cmpgt_epi32(mag, thres);
-                __m256i min = _mm256_setzero_si256();
-                __m256i max = _mm256_set1_epi32(255);
-                __m256i res = _mm256_blendv_epi8(max, min, mask);
+                __m256i zero = _mm256_setzero_si256();
+                __m256i ones = _mm256_set1_epi32(255);
+                __m256i res = _mm256_blendv_epi8(ones, zero, mask);
+                _mm256_store_si256((__m256i*)temp, res);
+                    
+                for(int i = 0; i < 8; i++) {
+                    out_ptr[i] = static_cast<unsigned char>(temp[i]);
+                }
 
-                __m128i lo = _mm256_castsi256_si128(res);       // lower 128 bits
-                __m128i hi = _mm256_extracti128_si256(res, 1);  // upper 128 bits
-
-                __m128i packed16 = _mm_packs_epi32(lo, hi);
-                __m128i packed8 = _mm_packus_epi16(packed16, _mm_setzero_si128());
-
-                _mm_storel_epi64((__m128i*)out_ptr, packed8);
             } else {
                 for(int i=0;i<8;i++){
                     int g = temp[i];
