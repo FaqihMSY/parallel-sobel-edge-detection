@@ -165,29 +165,49 @@ Kedua versi (sekuensial dan paralel menggunakan AVX2) menghasilkan gambar output
 Berikut adalah perbandingan performansi dari program sekuensial (n = 4) dan paralel dengan menggunakan AVX2 (n = 2, 4, 8).
 
 #### Serial Version
-| Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
-|------------|-----------------|-----------------------|------------------|-----------------|
-| birds.jpg |  13               |  13                     |   8               |   34              |
-| fish.jpg | 121                |  742                     |  236                |  1099               |
-| lion.jpg |   12              |    101                   |     25             |  138               |
-| snake.jpg |  31               |   125                    |    58              |  214               |
-| view.jpg | 60                |   210                    |    48              |    318             |
+| Bins Number| Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
+|------------|------------|-----------------|-----------------------|------------------|-----------------|
+| 0 | birds.jpg |  20               |  5                     |   17               |   42              |
+| 0 | fish.jpg | 426               |  613                     |   732               |   xx              |
+| 0 | lion.jpg |  133               |  83                     |   97               |   xx              |
+| 0 | snake.jpg |  61               |  63                     |   130               |   xx              |
+| 0 | view.jpg |  200               |  146                     |  266               |   xx              |
+| 1 | birds.jpg |  52               |  7                     |   23               |   82              |
+| 1 | fish.jpg |  256               |  610                     |   199               |   xx              |
+| 1 | lion.jpg |  30                |  65                     |   74               |   xx              |
+| 1 | snake.jpg |  129               |  67                     |   219               |   xx              |
+| 1 | view.jpg |  13               |  13                     |   8               |   34              |
+| 4 | birds.jpg |  13               |  13                     |   8               |   34              |
+| 4 | fish.jpg | 121                |  742                     |  236                |  1099               |
+| 4 | lion.jpg |   12              |    101                   |     25             |  138               |
+| 4 | snake.jpg |  31               |   125                    |    58              |  214               |
+| 4 | view.jpg | 60                |   210                    |    48              |    318             |
 
 #### Parallel Version
 | Image Name | Bins Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|-------------|-----------------|-----------------------|------------------|-----------------|
+| birds.jpg | 0           |  21              |    1                   |    17              |    39             |
+| birds.jpg | 1           |   73              |    1                   |    12             |    86             |
 | birds.jpg | 2           |   11              |    1                   |    6              |    18             |
 | birds.jpg | 4           |   7              |    2                   |    8             |  17               |
 | birds.jpg | 8           |  11               |    3                   |   9               |    23             |
+| fish.jpg | 0           |   238              |   145                    |   669               |   xx              |
+| fish.jpg | 1           |   234              |   156                    |   162              |   xx              |
 | fish.jpg | 2           |   148              |   144                    |   55               |   347              |
 | fish.jpg | 4           |   113              |      121                 |    106              |  340               |
 | fish.jpg | 8           |   106              |     170                  |    161              |   437              |
+| lion.jpg | 0           |   30              |   15                    |   123               |      xx           |
+| lion.jpg | 1           |   80              |   18                    |   81               |      179           |
 | lion.jpg | 2           |   41              |   21                    |   26               |      88           |
 | lion.jpg | 4           |  17               |   13                    |   43               |      73           |
 | lion.jpg | 8           |  15               |  15                     |   54               |       84          |
+| snake.jpg | 0           |  89               |   16                   |   257               |     xx            |
+| snake.jpg | 1           |  75               |   18                    |   214               |     xx            |
 | snake.jpg | 2           |  60               |   14                    |   57               |     131            |
 | snake.jpg | 4           |  30               |   24                    |     53             |     107            |
 | snake.jpg | 8           |  25               |    33                   |     71             |     129            |
+| view.jpg | 0           |   110              |     45                  |     194             |      xx           |
+| view.jpg | 1           |   116              |     36                  |     185             |      xx           |
 | view.jpg | 2           |   82              |     35                  |     41             |      159           |
 | view.jpg | 4           |    52             |      47                 |      67            |     166            |
 | view.jpg | 8           |   55              |      42                 |     65             |      162           |
@@ -198,13 +218,23 @@ Berikut adalah perhitungan hasil test case dengan metriks speedup dan efficiency
 - **Speedup** = Serial Time / Parallel Time  
 - **Efficiency** = Speedup / Number of Processes
 
-| Image Name | Serial Time (ms) | Parallel Time (ms, bins=4) | Speedup | Efficiency (%) |
-|------------|-----------------|----------------------------|---------|----------------|
-| birds.jpg  | 34              | 17                         | 2.00    | 25.0           |
-| fish.jpg   | 1099            | 340                        | 3.23    | 40.4           |
-| lion.jpg   | 138             | 73                         | 1.89    | 23.6           |
-| snake.jpg  | 214             | 107                        | 2.00    | 25.0           |
-| view.jpg   | 318             | 166                        | 1.91    | 23.9           |
+| Bins Number| Image Name | Serial Time (ms) | Parallel Time | Speedup | Efficiency (%) |
+|------------|------------|-----------------|----------------------------|---------|----------------|
+| 0 | birds.jpg  | 34              | x                         | 2.00    | 25.0           |
+| 0 | fish.jpg   | 1099            | x                        | 3.23    | 40.4           |
+| 0 | lion.jpg   | 138             | x                         | 1.89    | 23.6           |
+| 0 | snake.jpg  | 214             | x                        | 2.00    | 25.0           |
+| 0 | view.jpg   | 318             | x                        | 1.91    | 23.9           |
+| 1 | birds.jpg  | 34              | x                         | 2.00    | 25.0           |
+| 1 | fish.jpg   | 1099            | x                        | 3.23    | 40.4           |
+| 1 | lion.jpg   | 138             | x                         | 1.89    | 23.6           |
+| 1 | snake.jpg  | 214             | x                        | 2.00    | 25.0           |
+| 1 | view.jpg   | 318             | x                        | 1.91    | 23.9           |
+| 4 | birds.jpg  | 34              | 17                         | 2.00    | 25.0           |
+| 4 | fish.jpg   | 1099            | 340                        | 3.23    | 40.4           |
+| 4 | lion.jpg   | 138             | 73                         | 1.89    | 23.6           |
+| 4 | snake.jpg  | 214             | 107                        | 2.00    | 25.0           |
+| 4 | view.jpg   | 318             | 166                        | 1.91    | 23.9           |
 
 
 
