@@ -101,7 +101,7 @@ Image avx2_sobel(const Image &img, int mode, const std::vector<int>& thresholds)
                 __m128i packed16 = _mm_packs_epi32(lo, hi);      // signed saturate 32 -> 16
                 __m128i packed8 = _mm_packus_epi16(packed16, _mm_setzero_si128()); // unsigned saturate 16 -> 8
                 _mm_storel_epi64((__m128i*)out_ptr, packed8);
-            } else if (mode == 1) {
+            } else if (mode == 1) {               
                 __m256i thres = _mm256_set1_epi32(thresholds[0]);
                 __m256i mask = _mm256_cmpgt_epi32(mag, thres);
                 __m256i min = _mm256_setzero_si256();
@@ -115,7 +115,6 @@ Image avx2_sobel(const Image &img, int mode, const std::vector<int>& thresholds)
                 __m128i packed8 = _mm_packus_epi16(packed16, _mm_setzero_si128());
 
                 _mm_storel_epi64((__m128i*)out_ptr, packed8);
-
             } else {
                 for(int i=0;i<8;i++){
                     int g = temp[i];
@@ -181,6 +180,7 @@ int main(int argc, char* argv[]) {
         mode = 0; // gradient magnitude
     } else if (n == 1) {
         mode = 1; // binary magnitude
+        thresholds.push_back(128);
     } else {
         mode = 2; // multiple bins
         for (int  i = 1; i < n; i++) {
