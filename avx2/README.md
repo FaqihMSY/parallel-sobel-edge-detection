@@ -143,11 +143,11 @@ Kedua versi (sekuensial dan paralel menggunakan AVX2) menghasilkan gambar output
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](../test_cases/birds.jpg) | ![serial](../serial/tests_avx2/birds.jpg) | ![parallel](tests/mode2/birds4.jpg) |
-| ![input](../test_cases/fish.jpg) | ![serial](../serial/tests_avx2/fish.jpg) | ![parallel](tests/mode2/fish4.jpg) |
-| ![input](../test_cases/lion.jpg) | ![serial](../serial/tests_avx2/lion.jpg) | ![parallel](tests/mode2/lion4.jpg) |
-| ![input](../test_cases/snake.jpg) | ![serial](../serial/tests_avx2/snake.jpg) | ![parallel](tests/mode2/snake4.jpg) |
-| ![input](../test_cases/view.jpg) | ![serial](../serial/tests_avx2/view.jpg) | ![parallel](tests/mode2/view4.jpg) |
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/tests/mode2-n4/birds.jpg) | ![parallel](tests/mode2/birds.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/tests/mode2-n4/fish.jpg) | ![parallel](tests/mode2/fish.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/tests/mode2-n4/lion.jpg) | ![parallel](tests/mode2/lion.jpg) |
+| ![input](../test_cases/snake.jpg) | ![serial](../serial/tests/mode2-n4/snake.jpg) | ![parallel](tests/mode2/snake.jpg) |
+| ![input](../test_cases/view.jpg) | ![serial](../serial/tests/mode2-n4/view.jpg) | ![parallel](tests/mode2/view.jpg) |
 
 
 ### 4.2 Performance Comparison
