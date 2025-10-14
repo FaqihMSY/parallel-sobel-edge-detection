@@ -1,1 +1,1 @@
-# template-tucil-sister
+# Tugas Kecil Sistem Paralel Terdistribusi - onezerone
