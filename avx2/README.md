@@ -74,20 +74,16 @@ With this
 ``` cpp
 // Parallel version with AVX2 
 for (int y = 1; y < height-1; y++) {
-        // iterate each pixel (in column)
         int x = 1;
         for (; x < width-8-1; x += 8) {
-            // create empty (fill with 0) int simd array for result (sx and sy)
             __m256i sx = _mm256_setzero_si256();
             __m256i sy = _mm256_setzero_si256();
-            // process kernel operation (j = gy offset, yi = gx offset)
             for (int j = -1; j <= 1; j++) {
                 for (int i = -1; i <= 1; i++) {
-                    const unsigned char* p_start = &img.p[((j + y) * width) + (i + x)]; // take start pixel pointer
-                    __m128i raw = _mm_loadl_epi64((const __m128i*)p_start); // load lower to simd array
-                    __m256i data = _mm256_cvtepu8_epi32(raw); // convert to signed 32-bit int simd array
+                    const unsigned char* p_start = &img.p[((j + y) * width) + (i + x)];
+                    __m256i raw = _mm256_loadu_si256((const __m256i*)p_start);
+                    __m256i data = _mm256_cvtepu8_epi32(_mm256_castsi256_si128(raw));
 
-                    // init 256-bit vector with scalar int val from Gx and Gy -> multiply lower (to get 32-bit int) -> adds all
                     int wx = Gx[j+1][i+1];
                     int wy = Gy[j+1][i+1];
 
@@ -96,43 +92,36 @@ for (int y = 1; y < height-1; y++) {
                 }
             }
             
-            // calculate magnitude: convert to float -> squared -> sum -> convert and rount to int
             __m256 sx_f = _mm256_cvtepi32_ps(sx);
             __m256 sy_f = _mm256_cvtepi32_ps(sy);
             __m256 mag_f = _mm256_sqrt_ps(_mm256_add_ps(_mm256_mul_ps(sx_f,sx_f), _mm256_mul_ps(sy_f,sy_f)));
-            __m256i mag = _mm256_cvtps_epi32(mag_f); // convert magnitude to integer, rounding
+            __m256i mag = _mm256_cvtps_epi32(mag_f);
 
-            alignas(32) int temp[8]; // store result to temp
+            alignas(32) int temp[8];
             _mm256_store_si256((__m256i*)temp, mag);
             unsigned char* out_ptr = &out.p[y*width + x];
 
-            // update output based on mode -> cast to unsigned char
-            // mode 0 and 1 use simd comp, mode 2 use scalar comp
             if (mode == 0) {
                 __m256i min = _mm256_setzero_si256();
                 __m256i max = _mm256_set1_epi32(255);
                 __m256i res = _mm256_min_epi32(_mm256_max_epi32(mag, min), max);
+                _mm256_store_si256((__m256i*)temp, res);
 
-                __m128i lo = _mm256_castsi256_si128(res);        // lower 128 bits
-                __m128i hi = _mm256_extracti128_si256(res, 1);   // upper 128 bits
+                for(int i = 0; i < 8; i++) {
+                    out_ptr[i] = static_cast<unsigned char>(temp[i]);
+                }
 
-                __m128i packed16 = _mm_packs_epi32(lo, hi);      // signed saturate 32 -> 16
-                __m128i packed8 = _mm_packus_epi16(packed16, _mm_setzero_si128()); // unsigned saturate 16 -> 8
-                _mm_storel_epi64((__m128i*)out_ptr, packed8);
-            } else if (mode == 1) {
+            } else if (mode == 1) {               
                 __m256i thres = _mm256_set1_epi32(thresholds[0]);
                 __m256i mask = _mm256_cmpgt_epi32(mag, thres);
-                __m256i min = _mm256_setzero_si256();
-                __m256i max = _mm256_set1_epi32(255);
-                __m256i res = _mm256_blendv_epi8(max, min, mask);
-
-                __m128i lo = _mm256_castsi256_si128(res);       // lower 128 bits
-                __m128i hi = _mm256_extracti128_si256(res, 1);  // upper 128 bits
-
-                __m128i packed16 = _mm_packs_epi32(lo, hi);
-                __m128i packed8 = _mm_packus_epi16(packed16, _mm_setzero_si128());
-
-                _mm_storel_epi64((__m128i*)out_ptr, packed8);
+                __m256i zero = _mm256_setzero_si256();
+                __m256i ones = _mm256_set1_epi32(255);
+                __m256i res = _mm256_blendv_epi8(ones, zero, mask);
+                _mm256_store_si256((__m256i*)temp, res);
+                    
+                for(int i = 0; i < 8; i++) {
+                    out_ptr[i] = static_cast<unsigned char>(temp[i]);
+                }
 
             } else {
                 for(int i=0;i<8;i++){
@@ -154,11 +143,11 @@ Kedua versi (sekuensial dan paralel menggunakan AVX2) menghasilkan gambar output
 
 | Input Image | Serial Output | Parallel Output |
 |-------------|---------------|-----------------|
-| ![input](../test_cases/birds.jpg) | ![serial](../serial/tests_avx2/birds.jpg) | ![parallel](tests/birds4.jpg) |
-| ![input](../test_cases/fish.jpg) | ![serial](../serial/tests_avx2/fish.jpg) | ![parallel](tests/fish4.jpg) |
-| ![input](../test_cases/lion.jpg) | ![serial](../serial/tests_avx2/lion.jpg) | ![parallel](tests/lion4.jpg) |
-| ![input](../test_cases/snake.jpg) | ![serial](../serial/tests_avx2/snake.jpg) | ![parallel](tests/snake4.jpg) |
-| ![input](../test_cases/view.jpg) | ![serial](../serial/tests_avx2/view.jpg) | ![parallel](tests/view4.jpg) |
+| ![input](../test_cases/birds.jpg) | ![serial](../serial/tests_avx2/birds.jpg) | ![parallel](tests/mode2/birds4.jpg) |
+| ![input](../test_cases/fish.jpg) | ![serial](../serial/tests_avx2/fish.jpg) | ![parallel](tests/mode2/fish4.jpg) |
+| ![input](../test_cases/lion.jpg) | ![serial](../serial/tests_avx2/lion.jpg) | ![parallel](tests/mode2/lion4.jpg) |
+| ![input](../test_cases/snake.jpg) | ![serial](../serial/tests_avx2/snake.jpg) | ![parallel](tests/mode2/snake4.jpg) |
+| ![input](../test_cases/view.jpg) | ![serial](../serial/tests_avx2/view.jpg) | ![parallel](tests/mode2/view4.jpg) |
 
 
 ### 4.2 Performance Comparison
@@ -168,14 +157,14 @@ Berikut adalah perbandingan performansi dari program sekuensial (n = 4) dan para
 | Bins Number| Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
 |------------|------------|-----------------|-----------------------|------------------|-----------------|
 | 0 | birds.jpg |  20               |  5                     |   17               |   42              |
-| 0 | fish.jpg | 426               |  613                     |   732               |   xx              |
-| 0 | lion.jpg |  133               |  83                     |   97               |   xx              |
-| 0 | snake.jpg |  61               |  63                     |   130               |   xx              |
-| 0 | view.jpg |  200               |  146                     |  266               |   xx              |
+| 0 | fish.jpg | 426               |  613                     |   732               |   1771              |
+| 0 | lion.jpg |  133               |  83                     |   97               |   313              |
+| 0 | snake.jpg |  61               |  63                     |   130               |   254              |
+| 0 | view.jpg |  200               |  146                     |  266               |  612              |
 | 1 | birds.jpg |  52               |  7                     |   23               |   82              |
-| 1 | fish.jpg |  256               |  610                     |   199               |   xx              |
-| 1 | lion.jpg |  30                |  65                     |   74               |   xx              |
-| 1 | snake.jpg |  129               |  67                     |   219               |   xx              |
+| 1 | fish.jpg |  256               |  610                     |   199               |   1065              |
+| 1 | lion.jpg |  30                |  65                     |   74               |   169              |
+| 1 | snake.jpg |  129               |  67                     |   219               |   415              |
 | 1 | view.jpg |  13               |  13                     |   8               |   34              |
 | 4 | birds.jpg |  13               |  13                     |   8               |   34              |
 | 4 | fish.jpg | 121                |  742                     |  236                |  1099               |
@@ -184,58 +173,47 @@ Berikut adalah perbandingan performansi dari program sekuensial (n = 4) dan para
 | 4 | view.jpg | 60                |   210                    |    48              |    318             |
 
 #### Parallel Version
-| Image Name | Bins Number | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
-|------------|-------------|-----------------|-----------------------|------------------|-----------------|
-| birds.jpg | 0           |  21              |    1                   |    17              |    39             |
-| birds.jpg | 1           |   73              |    1                   |    12             |    86             |
-| birds.jpg | 2           |   11              |    1                   |    6              |    18             |
-| birds.jpg | 4           |   7              |    2                   |    8             |  17               |
-| birds.jpg | 8           |  11               |    3                   |   9               |    23             |
-| fish.jpg | 0           |   238              |   145                    |   669               |   xx              |
-| fish.jpg | 1           |   234              |   156                    |   162              |   xx              |
-| fish.jpg | 2           |   148              |   144                    |   55               |   347              |
-| fish.jpg | 4           |   113              |      121                 |    106              |  340               |
-| fish.jpg | 8           |   106              |     170                  |    161              |   437              |
-| lion.jpg | 0           |   30              |   15                    |   123               |      xx           |
-| lion.jpg | 1           |   80              |   18                    |   81               |      179           |
-| lion.jpg | 2           |   41              |   21                    |   26               |      88           |
-| lion.jpg | 4           |  17               |   13                    |   43               |      73           |
-| lion.jpg | 8           |  15               |  15                     |   54               |       84          |
-| snake.jpg | 0           |  89               |   16                   |   257               |     xx            |
-| snake.jpg | 1           |  75               |   18                    |   214               |     xx            |
-| snake.jpg | 2           |  60               |   14                    |   57               |     131            |
-| snake.jpg | 4           |  30               |   24                    |     53             |     107            |
-| snake.jpg | 8           |  25               |    33                   |     71             |     129            |
-| view.jpg | 0           |   110              |     45                  |     194             |      xx           |
-| view.jpg | 1           |   116              |     36                  |     185             |      xx           |
-| view.jpg | 2           |   82              |     35                  |     41             |      159           |
-| view.jpg | 4           |    52             |      47                 |      67            |     166            |
-| view.jpg | 8           |   55              |      42                 |     65             |      162           |
+| Bins Number | Image Name | Input Time (ms) | Processing Time (ms) | Output Time (ms) | Total Time (ms) |
+|--------------|-------------|-----------------|----------------------|------------------|-----------------|
+| 0 | birds.jpg | 12 | 0 | 7 | 19 |
+| 0 | fish.jpg | 150 | 96 | 170 | 416 |
+| 0 | lion.jpg | 15 | 9 | 36 | 60 |
+| 0 | snake.jpg | 43 | 10 | 99 | 152 |
+| 0 | view.jpg | 61 | 25 | 54 | 140 |
+| 1 | birds.jpg | 9 | 1 | 7 | 17 |
+| 1 | fish.jpg | 117 | 80 | 62 | 259 |
+| 1 | lion.jpg | 19 | 12 | 38 | 69 |
+| 1 | snake.jpg | 32 | 9 | 84 | 125 |
+| 1 | view.jpg | 62 | 25 | 57 | 144 |
+| 4 | birds.jpg | 10 | 2 | 6 | 18 |
+| 4 | fish.jpg | 134 | 142 | 165 | 441 |
+| 4 | lion.jpg | 13 | 17 | 46 | 76 |
+| 4 | snake.jpg | 27 | 20 | 39 | 86 |
+| 4 | view.jpg | 57 | 31 | 111 | 199 |
 
 
 ### 4.3 Speedup and Efficiency
 Berikut adalah perhitungan hasil test case dengan metriks speedup dan efficiency pada percobaan bins (n) = 4.
 - **Speedup** = Serial Time / Parallel Time  
-- **Efficiency** = Speedup / Number of Processes
+- **Efficiency** = ((Serial - Parallel) / Serial) * 100%
 
-| Bins Number| Image Name | Serial Time (ms) | Parallel Time | Speedup | Efficiency (%) |
-|------------|------------|-----------------|----------------------------|---------|----------------|
-| 0 | birds.jpg  | 34              | x                         | 2.00    | 25.0           |
-| 0 | fish.jpg   | 1099            | x                        | 3.23    | 40.4           |
-| 0 | lion.jpg   | 138             | x                         | 1.89    | 23.6           |
-| 0 | snake.jpg  | 214             | x                        | 2.00    | 25.0           |
-| 0 | view.jpg   | 318             | x                        | 1.91    | 23.9           |
-| 1 | birds.jpg  | 34              | x                         | 2.00    | 25.0           |
-| 1 | fish.jpg   | 1099            | x                        | 3.23    | 40.4           |
-| 1 | lion.jpg   | 138             | x                         | 1.89    | 23.6           |
-| 1 | snake.jpg  | 214             | x                        | 2.00    | 25.0           |
-| 1 | view.jpg   | 318             | x                        | 1.91    | 23.9           |
-| 4 | birds.jpg  | 34              | 17                         | 2.00    | 25.0           |
-| 4 | fish.jpg   | 1099            | 340                        | 3.23    | 40.4           |
-| 4 | lion.jpg   | 138             | 73                         | 1.89    | 23.6           |
-| 4 | snake.jpg  | 214             | 107                        | 2.00    | 25.0           |
-| 4 | view.jpg   | 318             | 166                        | 1.91    | 23.9           |
-
+| Bins Number | Image Name | Serial Time (ms) | Parallel Time (AVX2) | Speedup | Efficiency (%) |
+|--------------|-------------|------------------|-----------------------|----------|----------------|
+| 0 | birds.jpg | 42 | 19 | 2.21 | 54.76 |
+| 0 | fish.jpg | 1771 | 416 | 4.26 | 76.51 |
+| 0 | lion.jpg | 313 | 60 | 5.22 | 80.83 |
+| 0 | snake.jpg | 254 | 152 | 1.67 | 40.16 |
+| 0 | view.jpg | 612 | 140 | 4.37 | 77.12 |
+| 1 | birds.jpg | 82 | 17 | 4.82 | 79.27 |
+| 1 | fish.jpg | 1065 | 259 | 4.11 | 75.68 |
+| 1 | lion.jpg | 169 | 69 | 2.45 | 59.17 |
+| 1 | snake.jpg | 415 | 125 | 3.32 | 69.88 |
+| 1 | view.jpg | 471 | 144 | 3.27 | 69.43 |
+| 4 | birds.jpg | 34 | 18 | 1.89 | 47.06 |
+| 4 | fish.jpg | 1099 | 441 | 2.49 | 59.87 |
+| 4 | lion.jpg | 138 | 76 | 1.82 | 44.93 |
+| 4 | snake.jpg | 214 | 86 | 2.49 | 59.81 |
+| 4 | view.jpg | 318 | 199 | 1.6 | 37.42 |
 
 
 ## 5. Discussion
@@ -246,7 +224,7 @@ Karena SIMD bekerja di dalam satu inti, tantangan utama bukan pada distribusi da
 Terdapat sedikit overhead pada konversi tipe data dan pemrosesan sisa piksel scalar di ujung baris atau kolom. Hal ini berdampak pada performa secara keseluruhan, terutama pada citra dengan ukuran kecil atau yang dimensinya tidak kelipatan 8. Namun, untuk citra besar, keuntungan SIMD jauh lebih signifikan dibanding overhead kecil tersebut, sehingga speedup tetap terlihat jelas.
 
 ## 6. Conclusion
-Dari hasil eksperimen, paralelisasi menggunakan AVX2 SIMD terbukti efektif, karena pemrosesan beberapa piksel sekaligus dalam register 256-bit mempercepat komputasi Sobel secara signifikan dibandingkan versi sekuensial (23.6 - 40.4 %). Performa meningkat terutama pada citra berukuran besar, dengan speedup rata-rata mencapai 2–3 kali lebih cepat. Karena paralelisasi dilakukan di dalam satu inti (SIMD), tidak ada komunikasi antar proses, sehingga overhead komunikasi hampir tidak ada; _tradeoff_ utamanya adalah kebutuhan manajemen memori dan penanganan piksel sisa scalar untuk memastikan _data alignment_ dan hasil yang benar. Dengan demikian, peningkatan kecepatan diperoleh dengan sedikit tambahan kompleksitas pada kode.
+Dari hasil eksperimen, paralelisasi menggunakan AVX2 SIMD terbukti efektif, karena pemrosesan beberapa piksel sekaligus dalam register 256-bit mempercepat komputasi Sobel secara signifikan dibandingkan versi sekuensial (37 - 80 %). Performa meningkat terutama pada citra berukuran besar, dengan speedup rata-rata mencapai 1.6–5 kali lebih cepat. Karena paralelisasi dilakukan di dalam satu inti (SIMD), tidak ada komunikasi antar proses, sehingga overhead komunikasi hampir tidak ada; _tradeoff_ utamanya adalah kebutuhan manajemen memori dan penanganan piksel sisa scalar untuk memastikan _data alignment_ dan hasil yang benar. Dengan demikian, peningkatan kecepatan diperoleh dengan sedikit tambahan kompleksitas pada kode.
 
 
 ## 7. Additional Notes (Optional)
