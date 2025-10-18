@@ -195,26 +195,25 @@ Berikut adalah perbandingan performansi dari program sekuensial (n = 4) dan para
 ### 4.3 Speedup and Efficiency
 Berikut adalah perhitungan hasil test case dengan metriks speedup dan efficiency pada percobaan bins (n) = 4.
 - **Speedup** = Serial Time / Parallel Time  
-- **Efficiency** = ((Serial - Parallel) / Serial) * 100%
+- **Efficiency** = (Serial/8) * 100%
 
 | Bins Number | Image Name | Serial Time (ms) | Parallel Time (AVX2) | Speedup | Efficiency (%) |
 |--------------|-------------|------------------|-----------------------|----------|----------------|
-| 0 | birds.jpg | 42 | 19 | 2.21 | 54.76 |
-| 0 | fish.jpg | 1771 | 416 | 4.26 | 76.51 |
-| 0 | lion.jpg | 313 | 60 | 5.22 | 80.83 |
-| 0 | snake.jpg | 254 | 152 | 1.67 | 40.16 |
-| 0 | view.jpg | 612 | 140 | 4.37 | 77.12 |
-| 1 | birds.jpg | 82 | 17 | 4.82 | 79.27 |
-| 1 | fish.jpg | 1065 | 259 | 4.11 | 75.68 |
-| 1 | lion.jpg | 169 | 69 | 2.45 | 59.17 |
-| 1 | snake.jpg | 415 | 125 | 3.32 | 69.88 |
-| 1 | view.jpg | 471 | 144 | 3.27 | 69.43 |
-| 4 | birds.jpg | 34 | 18 | 1.89 | 47.06 |
-| 4 | fish.jpg | 1099 | 441 | 2.49 | 59.87 |
-| 4 | lion.jpg | 138 | 76 | 1.82 | 44.93 |
-| 4 | snake.jpg | 214 | 86 | 2.49 | 59.81 |
-| 4 | view.jpg | 318 | 199 | 1.6 | 37.42 |
-
+| 0 | birds.jpg | 42 | 19 | 2.21 | 27.625 |
+| 0 | fish.jpg | 1771 | 416 | 4.26 | 53.25 |
+| 0 | lion.jpg | 313 | 60 | 5.22 | 65.25 |
+| 0 | snake.jpg | 254 | 152 | 1.67 | 20.875 |
+| 0 | view.jpg | 612 | 140 | 4.37 | 54.625 |
+| 1 | birds.jpg | 82 | 17 | 4.82 | 60.25 |
+| 1 | fish.jpg | 1065 | 259 | 4.11 | 51.375 |
+| 1 | lion.jpg | 169 | 69 | 2.45 | 30.625 |
+| 1 | snake.jpg | 415 | 125 | 3.32 | 41.5 |
+| 1 | view.jpg | 471 | 144 | 3.27 | 40.875 |
+| 4 | birds.jpg | 34 | 18 | 1.89 | 23.625 |
+| 4 | fish.jpg | 1099 | 441 | 2.49 | 31.125 |
+| 4 | lion.jpg | 138 | 76 | 1.82 | 22.75 |
+| 4 | snake.jpg | 214 | 86 | 2.49 | 31.1235 |
+| 4 | view.jpg | 318 | 199 | 1.6 | 20 |
 
 ## 5. Discussion
 Pendekatan menggunakan AVX2 dan SIMD berhasil mempercepat komputasi Sobel karena memungkinkan pemrosesan beberapa piksel sekaligus dalam satu instruksi. Perhitungan gradien horizontal, vertikal, dan magnitude gradien dapat dilakukan secara paralel pada register 256-bit, sehingga waktu eksekusi jauh lebih cepat dibandingkan metode sekuensial per-piksel, terutama untuk citra berukuran besar. Thresholding dan normalisasi juga dapat diproses secara vektor, sehingga seluruh alur konvolusi tetap efisien. <br> 
