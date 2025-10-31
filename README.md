@@ -15,6 +15,10 @@
 | Faqih M. Syuhada | 13523057 |
 | Nayla Zahira | 13523079 |
 
+## Video Demo
+
+### 📹 [Link Video: Sobel Edge Detection - Parallel Implementation Comparison](https://youtu.be/tl9qsdGA-gI)
+
 ---
 
 ## I. Ringkasan Proyek
